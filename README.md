@@ -156,6 +156,14 @@ This project is open-sourced software licensed under the [MIT license](https://o
 
 ## Changelog
 
+### 30 November 2026
+- **Integrasi Notifikasi WhatsApp ke OpenWA (`wa-dspot-pst`)**:
+  - Memperbarui `WhatsappService` dan `config/services.php` agar terhubung ke OpenWA API (`/api/sessions/{sessionId}/status` dan `/api/sessions/{sessionId}/messages/send-text|send-image|send-document`) menggunakan `X-API-Key`, normalisasi nomor HP Indonesia menjadi format `628xxx@c.us`, serta session default `wa-dspot-pst`.
+  - Memperbaiki bug *case-sensitivity* namespace `App\Services\WhatsappService` dan pembacaan konfigurasi admin WA di `SendInternshipNotificationJob` agar kompatibel dengan `config:cache` di server Linux/Docker.
+  - Menambahkan `SendInternshipAcceptedWhatsappJob` dan integrasi di `EditInternship` agar pendaftar magang otomatis menerima notifikasi WhatsApp ketika status pendaftaran berubah menjadi `accepted`.
+  - Memperbarui `docker-compose.yml` agar `magang-franken` dan `magang-worker` terhubung ke jaringan Docker `openwa-prod-network`.
+  - Menambahkan pengujian otomatis `OpenWaNotificationTest` serta menggabungkan perbaikan namespace Filament v5 dari branch `nana-work` (`ViewLogbook`, `ViewTicket`) dan membersihkan branch yang sudah tidak terpakai.
+
 ### 1 November 2026
 - **Keamanan & Perapian Route**:
   - Menghapus route debug dan informasi sensitif publik (`/info`, `/debug-log-config`, `/test-write`, `/test-log`, `/old-home`) pada `routes/web.php` untuk mencegah information disclosure di level production.

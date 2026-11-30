@@ -45,4 +45,14 @@ class Internship extends Model
     {
         return $this->hasOne(Certificate::class);
     }
+
+    public function formattedPeriod(): string
+    {
+        if ($this->start_date && $this->end_date) {
+            return \Carbon\Carbon::parse($this->start_date)->translatedFormat('d M Y')
+                . ' - ' . \Carbon\Carbon::parse($this->end_date)->translatedFormat('d M Y');
+        }
+
+        return trim(($this->start_date ?? '') . ' - ' . ($this->end_date ?? ''), ' -') ?: '-';
+    }
 }

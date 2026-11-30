@@ -35,9 +35,11 @@ return [
         ],
     ],
 
-    'wa_gateway' => [
-        'url' => env('WA_GATEWAY_URL'),
-        'session' => env('WA_GATEWAY_SESSION'),
+    'openwa' => [
+        'url' => env('OPENWA_API_URL', env('WA_GATEWAY_URL', 'http://openwa-api:2785')),
+        'session_id' => env('OPENWA_SESSION_ID', env('WA_GATEWAY_SESSION', 'wa-dspot-pst')),
+        'api_key' => env('OPENWA_API_KEY'),
+        'admin_numbers' => env('ADMIN_WHATSAPP_NUMBER', ''),
     ],
 
     'google' => [

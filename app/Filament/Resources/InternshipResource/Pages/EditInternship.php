@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\InternshipResource\Pages;
 
 use App\Filament\Resources\InternshipResource;
+use App\Jobs\SendInternshipAcceptedWhatsappJob;
 use App\Mail\NotifikasiMagang;
 use App\Models\Schedule;
 use App\Settings\SystemSettings;
@@ -31,8 +32,12 @@ class EditInternship extends EditRecord
             Mail::to($pendaftar->email)->send(new NotifikasiMagang($pendaftar));
         }
 
-        // 2. LOGIKA BARU: Update role pengguna jika diterima
+        // 2. LOGIKA BARU: Update role pengguna & kirim WA jika diterima
         if ($pendaftar->status === 'accepted') {
+            if ($pendaftar->wasChanged('status') && !empty($pendaftar->phone)) {
+                SendInternshipAcceptedWhatsappJob::dispatch($pendaftar->id);
+            }
+
             // Ambil user yang terkait dengan pendaftaran ini
             $user = $pendaftar->user;
 

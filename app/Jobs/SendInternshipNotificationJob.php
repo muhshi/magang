@@ -2,13 +2,13 @@
 
 namespace App\Jobs;
 
-use App\Models\Internship; // Pastikan use ini ada
+use App\Models\Internship;
+use App\Services\WhatsappService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use App\Services\WhatsAppService;
 
 class SendInternshipNotificationJob implements ShouldQueue
 {
@@ -17,7 +17,7 @@ class SendInternshipNotificationJob implements ShouldQueue
     protected int $internshipId;
 
     /**
-     * Terima ID pendaftar
+     * Terima ID pendaftar.
      */
     public function __construct(int $internshipId)
     {
@@ -29,27 +29,30 @@ class SendInternshipNotificationJob implements ShouldQueue
      */
     public function handle(): void
     {
-        // Cari pendaftar di database menggunakan ID
         $internship = Internship::find($this->internshipId);
 
         if (!$internship) {
-            return; // Hentikan jika data tidak ditemukan
+            return;
         }
 
-        $adminNumbers = explode(',', env('ADMIN_WHATSAPP_NUMBER'));
+        $rawNumbers = (string) config('services.openwa.admin_numbers', '');
+        $adminNumbers = array_filter(array_map('trim', explode(',', $rawNumbers)));
+
+        if (empty($adminNumbers)) {
+            return;
+        }
 
         $notificationData = [
             'name' => $internship->full_name,
             'email' => $internship->email,
             'instansi' => $internship->school_name,
-            'durasi' => $internship->start_date . ' - ' . $internship->end_date,
-            'motivasi' => $internship->motivation,
-            'keterampilan' => $internship->skills,
+            'durasi' => $internship->formattedPeriod(),
+            'motivasi' => $internship->motivation ?: '-',
+            'keterampilan' => $internship->skills ?: '-',
         ];
 
         foreach ($adminNumbers as $number) {
-            // Logika try-catch bisa dihapus dari sini karena Job sudah menanganinya
-            WhatsAppService::sendInternshipNotification(trim($number), $notificationData);
+            WhatsappService::sendInternshipNotification($number, $notificationData);
         }
     }
 }

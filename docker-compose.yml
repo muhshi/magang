@@ -15,6 +15,7 @@ services:
         networks:
             - default
             - mysql-stack_mysql_network
+            - openwa-prod-network
     magang-worker:
         container_name: magang-worker
         restart: unless-stopped
@@ -31,8 +32,11 @@ services:
         networks:
             - default
             - mysql-stack_mysql_network
+            - openwa-prod-network
 
 networks:
     default: null
     mysql-stack_mysql_network:
+        external: true
+    openwa-prod-network:
         external: true
