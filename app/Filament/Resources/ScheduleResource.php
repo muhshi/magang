@@ -3,24 +3,28 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ScheduleResource\Pages;
-use App\Filament\Resources\ScheduleResource\RelationManagers;
 use App\Models\Schedule;
 use App\Models\User;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms;
-use Filament\Schemas\Schema;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Auth;
 
 class ScheduleResource extends Resource
 {
     protected static ?string $model = Schedule::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
-    protected static string | \UnitEnum | null $navigationGroup = 'Manajemen Presensi';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Manajemen Presensi';
 
     protected static ?string $label = 'Jadwal';
 
@@ -56,7 +60,7 @@ class ScheduleResource extends Resource
     {
         return $table
             ->modifyQueryUsing(function (Builder $query) {
-                if (!auth()->user()?->hasRole('super_admin')) {
+                if (! Auth::user()?->hasAnyRole(['super_admin', 'viewer'])) {
                     $query->where('user_id', Auth::user()->id);
                 }
             })
@@ -67,7 +71,7 @@ class ScheduleResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('user.email')
                     ->label('Email'),
-                auth()->user()?->hasRole('super_admin') ?
+                Auth::user()?->hasRole('super_admin') ?
                 Tables\Columns\ToggleColumn::make('is_banned')
                     ->label('Banned') :
                 Tables\Columns\TextColumn::make('is_banned')
@@ -81,13 +85,13 @@ class ScheduleResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('shift.name')
-                    ->description(fn(Schedule $record): string => $record->shift->start_time . ' - ' . $record->shift->end_time)
+                    ->description(fn (Schedule $record): string => $record->shift->start_time.' - '.$record->shift->end_time)
                     ->sortable(),
-                //setting WFA toggle untuk admin, tapi icon untuk pegawai
-                auth()->user()?->hasRole('super_admin') ?
+                // setting WFA toggle untuk admin, tapi icon untuk pegawai
+                Auth::user()?->hasRole('super_admin') ?
                 Tables\Columns\ToggleColumn::make('is_wfa')
                     ->label('WFA')
-                    ->visible(fn() => auth()->user()?->hasRole('super_admin')) :
+                    ->visible(fn () => Auth::user()?->hasRole('super_admin')) :
                 Tables\Columns\IconColumn::make('is_wfa')
                     ->label('WFA')
                     ->boolean()
@@ -112,13 +116,13 @@ class ScheduleResource extends Resource
                 //
             ])
             ->actions([
-                \Filament\Actions\ViewAction::make(),
-                \Filament\Actions\EditAction::make(),
-                \Filament\Actions\DeleteAction::make(),
+                ViewAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
             ->bulkActions([
-                \Filament\Actions\BulkActionGroup::make([
-                    \Filament\Actions\DeleteBulkAction::make(),
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -135,7 +139,7 @@ class ScheduleResource extends Resource
         return [
             'index' => Pages\ListSchedules::route('/'),
             'create' => Pages\CreateSchedule::route('/create'),
-            //'edit' => Pages\EditSchedule::route('/{record}/edit'),
+            // 'edit' => Pages\EditSchedule::route('/{record}/edit'),
         ];
     }
 }

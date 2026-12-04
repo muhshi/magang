@@ -15,11 +15,16 @@ use Illuminate\Support\Facades\Log;
 
 class RekapPresensi extends Page
 {
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chart-bar';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
+
     protected static ?string $navigationLabel = 'Rekapitulasi Presensi';
+
     protected static ?string $title = 'Rekapitulasi Presensi';
+
     protected static ?string $slug = 'rekap-presensi';
-    protected static string | \UnitEnum | null $navigationGroup = 'Manajemen Presensi';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Manajemen Presensi';
+
     protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.rekap-presensi';
@@ -42,7 +47,7 @@ class RekapPresensi extends Page
     {
         return Cache::remember("holidays_{$year}", now()->addDays(30), function () use ($year) {
             try {
-                $response = Http::timeout(10)->get("https://libur.deno.dev/api", [
+                $response = Http::timeout(10)->get('https://libur.deno.dev/api', [
                     'year' => $year,
                 ]);
 
@@ -113,8 +118,8 @@ class RekapPresensi extends Page
 
         // Rentang bulan yang dipilih
         $monthStart = Carbon::createFromDate($year, $month, 1)->startOfDay();
-        $monthEnd   = $monthStart->copy()->endOfMonth();
-        $today      = Carbon::today();
+        $monthEnd = $monthStart->copy()->endOfMonth();
+        $today = Carbon::today();
 
         // Batas akhir untuk perhitungan (jangan melebihi hari ini jika bulan berjalan)
         $effectiveEnd = $monthEnd->lessThanOrEqualTo($today) ? $monthEnd : $today;
@@ -155,13 +160,13 @@ class RekapPresensi extends Page
         foreach ($users as $user) {
             $attendances = $allAttendances->get($user->id, collect());
 
-            $totalHadir     = $attendances->count();
-            $totalTerlambat = $attendances->filter(fn(Attendance $a) => $a->isLate())->count();
-            $tepatWaktu     = $totalHadir - $totalTerlambat;
+            $totalHadir = $attendances->count();
+            $totalTerlambat = $attendances->filter(fn (Attendance $a) => $a->isLate())->count();
+            $tepatWaktu = $totalHadir - $totalTerlambat;
 
             // Hitung hari efektif per-user (clamp berdasarkan tanggal magang)
             $userStart = $monthStart->copy();
-            $userEnd   = $effectiveEnd->copy();
+            $userEnd = $effectiveEnd->copy();
 
             if ($user->internship) {
                 if ($user->internship->start_date) {
@@ -187,7 +192,7 @@ class RekapPresensi extends Page
             foreach ($leaves as $leave) {
                 // Batasi rentang cuti hanya di dalam rentang waktu user di bulan tsb
                 $leaveStart = Carbon::parse($leave->start_date)->max($userStart);
-                $leaveEnd   = Carbon::parse($leave->end_date)->min($userEnd);
+                $leaveEnd = Carbon::parse($leave->end_date)->min($userEnd);
 
                 if ($leaveStart->lessThanOrEqualTo($leaveEnd)) {
                     $totalCuti += $this->countWorkingDays($leaveStart, $leaveEnd, $holidays);
@@ -203,24 +208,24 @@ class RekapPresensi extends Page
             if ($user->internship && $user->internship->end_date) {
                 $endDate = Carbon::parse($user->internship->end_date);
                 if ($endDate->isFuture() || $endDate->isToday()) {
-                    $sisaHari  = $today->diffInDays($endDate);
-                    $sisaLabel = $sisaHari . ' hari';
+                    $sisaHari = $today->diffInDays($endDate);
+                    $sisaLabel = $sisaHari.' hari';
                 } else {
                     $sisaLabel = 'Selesai';
                 }
             }
 
             $dataRow = [
-                'user_id'         => $user->id,
-                'nama'            => $user->name,
-                'total_hadir'     => $totalHadir,
-                'tepat_waktu'     => $tepatWaktu,
-                'terlambat'       => $totalTerlambat,
-                'cuti'            => $totalCuti,
-                'tanpa_izin'      => $tanpaIzin,
-                'hari_efektif'    => $hariEfektifUser,
-                'sisa_hari'       => $sisaHari,
-                'sisa_label'      => $sisaLabel,
+                'user_id' => $user->id,
+                'nama' => $user->name,
+                'total_hadir' => $totalHadir,
+                'tepat_waktu' => $tepatWaktu,
+                'terlambat' => $totalTerlambat,
+                'cuti' => $totalCuti,
+                'tanpa_izin' => $tanpaIzin,
+                'hari_efektif' => $hariEfektifUser,
+                'sisa_hari' => $sisaHari,
+                'sisa_label' => $sisaLabel,
             ];
 
             if ($sisaLabel === 'Selesai') {
@@ -231,17 +236,17 @@ class RekapPresensi extends Page
         }
 
         // Urutkan Masing-masing grup: yang paling banyak hadir di atas
-        if (!empty($rekap['aktif'])) {
-            usort($rekap['aktif'], fn($a, $b) => $b['total_hadir'] <=> $a['total_hadir']);
+        if (! empty($rekap['aktif'])) {
+            usort($rekap['aktif'], fn ($a, $b) => $b['total_hadir'] <=> $a['total_hadir']);
         }
-        if (!empty($rekap['selesai'])) {
-            usort($rekap['selesai'], fn($a, $b) => $b['total_hadir'] <=> $a['total_hadir']);
+        if (! empty($rekap['selesai'])) {
+            usort($rekap['selesai'], fn ($a, $b) => $b['total_hadir'] <=> $a['total_hadir']);
         }
 
         return [
-            'data'               => $rekap,
+            'data' => $rekap,
             'total_hari_efektif' => $totalHariEfektifBulan,
-            'holidays'           => $holidays,
+            'holidays' => $holidays,
         ];
     }
 
@@ -255,14 +260,18 @@ class RekapPresensi extends Page
             $date = Carbon::now()->startOfMonth()->subMonths($i);
             $options[$date->format('Y-m')] = $date->translatedFormat('F Y');
         }
+
         return $options;
     }
 
     public static function canAccess(): bool
     {
         $user = Auth::user();
-        if (!$user) return false;
-        return $user->hasRole('super_admin');
+        if (! $user) {
+            return false;
+        }
+
+        return $user->hasAnyRole(['super_admin', 'viewer']);
     }
 
     public static function shouldRegisterNavigation(): bool
@@ -270,4 +279,3 @@ class RekapPresensi extends Page
         return static::canAccess();
     }
 }
-

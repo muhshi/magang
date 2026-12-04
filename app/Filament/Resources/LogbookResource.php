@@ -7,24 +7,29 @@ use App\Models\Employee;
 use App\Models\Internship;
 use App\Models\Logbook;
 use App\Models\User;
+use Carbon\Carbon;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms;
-use Filament\Schemas\Schema;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
-use pxlrbt\FilamentExcel\Exports\ExcelExport;
 use pxlrbt\FilamentExcel\Columns\Column;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 class LogbookResource extends Resource
 {
     protected static ?string $model = Logbook::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-book-open';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Manajemen Penugasan';
+    protected static string|\UnitEnum|null $navigationGroup = 'Manajemen Penugasan';
 
     protected static ?string $navigationLabel = 'Logbook';
 
@@ -34,7 +39,7 @@ class LogbookResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()->hasRole(['super_admin', 'pembimbing', 'Magang BPS', 'Alumni Magang']);
+        return auth()->user()->hasRole(['super_admin', 'pembimbing', 'Magang BPS', 'Alumni Magang', 'viewer']);
     }
 
     public static function getEloquentQuery(): Builder
@@ -46,13 +51,14 @@ class LogbookResource extends Resource
     private static function getInternOptions(): array
     {
         $acceptedUserIds = Internship::where('status', 'accepted')->pluck('user_id');
+
         return User::where(function ($query) use ($acceptedUserIds) {
             $query->whereHas('roles', fn ($q) => $q->where('name', 'Magang BPS'))
-                  ->orWhereIn('id', $acceptedUserIds);
+                ->orWhereIn('id', $acceptedUserIds);
         })
-        ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'Alumni Magang'))
-        ->pluck('name', 'id')
-        ->toArray();
+            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'Alumni Magang'))
+            ->pluck('name', 'id')
+            ->toArray();
     }
 
     public static function form(Schema $form): Schema
@@ -60,7 +66,7 @@ class LogbookResource extends Resource
         $isAdmin = auth()->user()->hasRole(['super_admin', 'pembimbing']);
 
         return $form->schema([
-            \Filament\Schemas\Components\Grid::make(2)->schema([
+            Grid::make(2)->schema([
                 Forms\Components\DatePicker::make('tanggal_pengisian')
                     ->label('Tanggal Pengisian')
                     ->required()
@@ -89,13 +95,13 @@ class LogbookResource extends Resource
                 ->default(fn () => [Auth::id()])
                 ->columnSpanFull(),
 
-            \Filament\Schemas\Components\Grid::make(2)->schema([
+            Grid::make(2)->schema([
                 Forms\Components\Select::make('status')
                     ->label('Status')
                     ->options([
-                        'belum'   => 'Belum Dikerjakan',
-                        'proses'  => 'Sedang Proses',
-                        'revisi'  => 'Perlu Revisi',
+                        'belum' => 'Belum Dikerjakan',
+                        'proses' => 'Sedang Proses',
+                        'revisi' => 'Perlu Revisi',
                         'selesai' => 'Selesai',
                     ])
                     ->required()
@@ -118,7 +124,7 @@ class LogbookResource extends Resource
 
         return $table
             ->modifyQueryUsing(function (Builder $query) use ($isAdmin) {
-                if (!$isAdmin) {
+                if (! $isAdmin) {
                     // Magang BPS & Alumni Magang hanya lihat logbook milik sendiri
                     $query->where('user_id', Auth::id());
                 }
@@ -149,18 +155,18 @@ class LogbookResource extends Resource
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (?string $state) => match ($state) {
-                        'belum'   => 'Belum Dikerjakan',
-                        'proses'  => 'Sedang Proses',
-                        'revisi'  => 'Perlu Revisi',
+                        'belum' => 'Belum Dikerjakan',
+                        'proses' => 'Sedang Proses',
+                        'revisi' => 'Perlu Revisi',
                         'selesai' => 'Selesai',
-                        default   => '-',
+                        default => '-',
                     })
                     ->color(fn (?string $state) => match ($state) {
-                        'belum'   => 'gray',
-                        'proses'  => 'info',
-                        'revisi'  => 'warning',
+                        'belum' => 'gray',
+                        'proses' => 'info',
+                        'revisi' => 'warning',
                         'selesai' => 'success',
-                        default   => 'gray',
+                        default => 'gray',
                     }),
 
                 Tables\Columns\TextColumn::make('source')
@@ -169,12 +175,12 @@ class LogbookResource extends Resource
                     ->formatStateUsing(fn (?string $state) => match ($state) {
                         'system' => 'Sistem',
                         'manual' => 'Manual',
-                        default  => '-',
+                        default => '-',
                     })
                     ->color(fn (?string $state) => match ($state) {
                         'system' => 'primary',
                         'manual' => 'gray',
-                        default  => 'gray',
+                        default => 'gray',
                     }),
 
                 Tables\Columns\ViewColumn::make('lampiran')
@@ -193,9 +199,9 @@ class LogbookResource extends Resource
                 Tables\Filters\SelectFilter::make('status')
                     ->label('Status')
                     ->options([
-                        'belum'   => 'Belum Dikerjakan',
-                        'proses'  => 'Sedang Proses',
-                        'revisi'  => 'Perlu Revisi',
+                        'belum' => 'Belum Dikerjakan',
+                        'proses' => 'Sedang Proses',
+                        'revisi' => 'Perlu Revisi',
                         'selesai' => 'Selesai',
                     ]),
 
@@ -214,7 +220,7 @@ class LogbookResource extends Resource
                             ->withColumns([
                                 Column::make('tanggal_pengisian')
                                     ->heading('Tanggal')
-                                    ->formatStateUsing(fn ($state) => $state ? \Carbon\Carbon::parse($state)->format('d M Y') : '-'),
+                                    ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->format('d M Y') : '-'),
                                 Column::make('nama_pegawai')
                                     ->heading('Nama Pegawai'),
                                 Column::make('deskripsi_tugas')
@@ -225,40 +231,38 @@ class LogbookResource extends Resource
                                 Column::make('status')
                                     ->heading('Status')
                                     ->formatStateUsing(fn ($state) => match ($state) {
-                                        'belum'   => 'Belum Dikerjakan',
-                                        'proses'  => 'Sedang Proses',
-                                        'revisi'  => 'Perlu Revisi',
+                                        'belum' => 'Belum Dikerjakan',
+                                        'proses' => 'Sedang Proses',
+                                        'revisi' => 'Perlu Revisi',
                                         'selesai' => 'Selesai',
-                                        default   => '-',
+                                        default => '-',
                                     }),
                                 Column::make('source')
                                     ->heading('Sumber')
                                     ->formatStateUsing(fn ($state) => match ($state) {
                                         'system' => 'Sistem',
                                         'manual' => 'Manual',
-                                        default  => '-',
+                                        default => '-',
                                     }),
                                 Column::make('lampiran')
                                     ->heading('Lampiran')
-                                    ->formatStateUsing(fn ($state) => $state ? asset('storage/' . $state) : '-'),
+                                    ->formatStateUsing(fn ($state) => $state ? asset('storage/'.$state) : '-'),
                             ])
-                            ->withFilename('logbook-' . now()->format('Y-m-d')),
+                            ->withFilename('logbook-'.now()->format('Y-m-d')),
                     ]),
             ])
             ->actions([
-                \Filament\Actions\ViewAction::make()
+                ViewAction::make()
                     ->visible(fn (Logbook $record) => $record->source === 'system'),
-                \Filament\Actions\EditAction::make()
-                    ->visible(fn (Logbook $record) =>
-                        $record->source === 'manual' &&
+                EditAction::make()
+                    ->visible(fn (Logbook $record) => $record->source === 'manual' &&
                         $record->user_id === Auth::id() &&
-                        !auth()->user()->hasRole('Alumni Magang')
+                        ! auth()->user()->hasRole('Alumni Magang')
                     ),
-                \Filament\Actions\DeleteAction::make()
-                    ->visible(fn (Logbook $record) =>
-                        $record->source === 'manual' &&
+                DeleteAction::make()
+                    ->visible(fn (Logbook $record) => $record->source === 'manual' &&
                         $record->user_id === Auth::id() &&
-                        !auth()->user()->hasRole('Alumni Magang')
+                        ! auth()->user()->hasRole('Alumni Magang')
                     ),
             ])
             ->defaultSort('tanggal_pengisian', 'desc');
@@ -272,10 +276,10 @@ class LogbookResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListLogbooks::route('/'),
+            'index' => Pages\ListLogbooks::route('/'),
             'create' => Pages\CreateLogbook::route('/create'),
-            'edit'   => Pages\EditLogbook::route('/{record}/edit'),
-            'view'   => Pages\ViewLogbook::route('/{record}'),
+            'edit' => Pages\EditLogbook::route('/{record}/edit'),
+            'view' => Pages\ViewLogbook::route('/{record}'),
         ];
     }
 }

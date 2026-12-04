@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RolePermissionSeeder extends Seeder
 {
@@ -13,7 +13,7 @@ class RolePermissionSeeder extends Seeder
         // ===== Calon Magang =====
         // Bisa daftar magang, lihat pendaftarannya sendiri, dan lihat sertifikat
         $calonMagang = Role::firstOrCreate(['name' => 'Calon Magang', 'guard_name' => 'web']);
-        
+
         $calonMagangPermissions = [
             'ViewAny:Internship',
             'View:Internship',
@@ -30,7 +30,7 @@ class RolePermissionSeeder extends Seeder
         // ===== Magang BPS =====
         // Peserta magang aktif: presensi, cuti, lihat sertifikat + generate PDF
         $magangBps = Role::firstOrCreate(['name' => 'Magang BPS', 'guard_name' => 'web']);
-        
+
         $magangBpsPermissions = [
             // Presensi
             'ViewAny:Attendance',
@@ -52,7 +52,7 @@ class RolePermissionSeeder extends Seeder
         // ===== Alumni Magang =====
         // Alumni: lihat data dan sertifikat
         $alumni = Role::firstOrCreate(['name' => 'Alumni Magang', 'guard_name' => 'web']);
-        
+
         $alumniPermissions = [
             'ViewAny:Internship',
             'View:Internship',
@@ -65,6 +65,17 @@ class RolePermissionSeeder extends Seeder
         }
         $alumni->syncPermissions($alumniPermissions);
 
-        $this->command->info('✅ Permission untuk Calon Magang, Magang BPS, dan Alumni Magang berhasil di-assign.');
+        // ===== Viewer (Read-only) =====
+        $viewer = Role::firstOrCreate(['name' => 'viewer', 'guard_name' => 'web']);
+        $viewPermissions = Permission::query()
+            ->where('guard_name', 'web')
+            ->pluck('name')
+            ->filter(fn (string $name): bool => str_starts_with($name, 'View:')
+                || str_starts_with($name, 'ViewAny:')
+                || str_starts_with($name, 'view_'))
+            ->values();
+        $viewer->syncPermissions($viewPermissions);
+
+        $this->command->info('✅ Permission untuk Calon Magang, Magang BPS, Alumni Magang, dan Viewer berhasil di-assign.');
     }
 }

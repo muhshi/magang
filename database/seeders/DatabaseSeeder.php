@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
@@ -13,23 +14,40 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $superAdminRole = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        $viewerRole = Role::firstOrCreate(['name' => 'viewer', 'guard_name' => 'web']);
 
-        User::factory()->create([
-            'name' => 'Admin',
-            'email' => 'admin@gmail.com',
-            'password' => bcrypt('admin'),
-        ]);
-        User::factory()->create([
-            'name' => 'Muhshi',
-            'email' => 'amuhshi@gmail.com',
-            'password' => bcrypt('muhshi'),
-        ]);
-        User::factory()->create([
-            'name' => 'Masykuri Zaen',
-            'email' => 'zaen@gmail.com',
-            'password' => bcrypt('zaen'),
-        ]);
+        if (app()->environment(['local', 'testing'])) {
+            $admin = User::factory()->create([
+                'name' => 'Viewer Admin',
+                'email' => 'admin@gmail.com',
+                'password' => bcrypt('admin'),
+            ]);
+            $admin->syncRoles([$viewerRole]);
+
+            User::factory()->create([
+                'name' => 'Muhshi',
+                'email' => 'amuhshi@gmail.com',
+                'password' => bcrypt('muhshi'),
+            ]);
+            User::factory()->create([
+                'name' => 'Masykuri Zaen',
+                'email' => 'zaen@gmail.com',
+                'password' => bcrypt('zaen'),
+            ]);
+        } else {
+            $legacyAdmin = User::where('email', 'admin@gmail.com')->first();
+            if ($legacyAdmin) {
+                $legacyAdmin->syncRoles([$viewerRole]);
+            }
+        }
+
+        foreach (['abdul.muhshi@bps.go.id', 'muammal.adib@bps.go.id'] as $superAdminEmail) {
+            $pegawaiAdmin = User::where('email', $superAdminEmail)->first();
+            if ($pegawaiAdmin) {
+                $pegawaiAdmin->assignRole($superAdminRole);
+            }
+        }
 
         $this->call(OfficeSeeder::class);
         $this->call(ShiftSeeder::class);
