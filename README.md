@@ -368,3 +368,4 @@ This project is open-sourced software licensed under the [MIT license](https://o
   - Memperbaiki konflik nama kolom duplikat `school_name` antara tab normal dan tab khusus (`Magang BPS` / `Alumni`) dengan membedakan nama kolom tab khusus menjadi `bps_school_name` agar kolom Asal Instansi & Jurusan tampil konsisten pada seluruh tab.
   - Mempersingkat lebar kolom **Durasi** dengan format tanggal ringkas dua baris (`d M y` dan deskripsi `s.d. d M y`) serta tooltip rentang tanggal lengkap.
   - Memindahkan kolom **Gender** menjadi deskripsi pada kolom **Nama Lengkap** untuk menjaga proporsi lebar tabel tetap rapi.
+- **Tambah Script `deploy.sh`**: Menambahkan script deploy otomatis (`deploy.sh`) mengacu pola `puslah` untuk pull dari GitHub, deteksi rebuild Docker (`magang-franken` & `magang-worker`), sinkronisasi Composer, migrasi non-destruktif, optimasi cache Laravel/Filament, dan reload container.
