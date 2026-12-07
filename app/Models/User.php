@@ -92,6 +92,11 @@ class User extends Authenticatable
         return $this->hasMany(Leave::class);
     }
 
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
     public function internships(): HasMany
     {
         return $this->hasMany(Internship::class);

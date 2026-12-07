@@ -360,3 +360,11 @@ This project is open-sourced software licensed under the [MIT license](https://o
   - Diferensiasi visual tombol: warna gradien hijau untuk Presensi Masuk (Datang) dan warna gradien amber untuk Presensi Pulang.
   - Kartu notifikasi sukses presensi lengkap ketika peserta telah presensi datang & pulang di hari yang sama.
   - Dukungan styling Dark Mode lengkap untuk seluruh komponen presensi.
+
+### 7 Desember 2026
+- **Fix Relasi `User::attendances()`**: Menambahkan relasi `attendances(): HasMany` pada model `App\Models\User` untuk mengatasi error `BadMethodCallException: Call to undefined method App\Models\User::attendances()` yang muncul pada widget statistik pengguna (`UserStatisticsTable`).
+- **Optimasi Tabel Pendaftaran Magang (`InternshipResource`)**:
+  - Menggabungkan tampilan **Asal Instansi** dan **Jurusan** (dengan fallback `program_studi`) dalam satu kolom/cell menggunakan `description()`, serta memperluas pencarian kolom ke `school_name`, `jurusan`, dan `program_studi`.
+  - Memperbaiki konflik nama kolom duplikat `school_name` antara tab normal dan tab khusus (`Magang BPS` / `Alumni`) dengan membedakan nama kolom tab khusus menjadi `bps_school_name` agar kolom Asal Instansi & Jurusan tampil konsisten pada seluruh tab.
+  - Mempersingkat lebar kolom **Durasi** dengan format tanggal ringkas dua baris (`d M y` dan deskripsi `s.d. d M y`) serta tooltip rentang tanggal lengkap.
+  - Memindahkan kolom **Gender** menjadi deskripsi pada kolom **Nama Lengkap** untuk menjaga proporsi lebar tabel tetap rapi.

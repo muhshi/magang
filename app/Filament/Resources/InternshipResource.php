@@ -231,12 +231,12 @@ class InternshipResource extends Resource
 
                 Tables\Columns\TextColumn::make('full_name')
                     ->label('Nama Lengkap')
+                    ->description(fn (Internship $record): string => match ($record->gender) {
+                        'L' => 'Laki-laki',
+                        'P' => 'Perempuan',
+                        default => '-',
+                    })
                     ->searchable()
-                    ->hidden(fn ($livewire) => in_array($livewire->activeTab ?? null, $bpsTabs)),
-
-                TextColumn::make('gender')
-                    ->label('Gender')
-                    ->formatStateUsing(fn($state) => $state === 'L' ? 'Laki-laki' : 'Perempuan')
                     ->hidden(fn ($livewire) => in_array($livewire->activeTab ?? null, $bpsTabs)),
 
                 Tables\Columns\TextColumn::make('phone')
@@ -245,8 +245,10 @@ class InternshipResource extends Resource
                     ->hidden(fn ($livewire) => in_array($livewire->activeTab ?? null, $bpsTabs)),
 
                 Tables\Columns\TextColumn::make('school_name')
-                    ->label('Asal Instansi')
-                    ->searchable()
+                    ->label('Asal Instansi & Jurusan')
+                    ->description(fn (Internship $record): ?string => $record->jurusan ?: $record->program_studi)
+                    ->wrap()
+                    ->searchable(['school_name', 'jurusan', 'program_studi'])
                     ->hidden(fn ($livewire) => in_array($livewire->activeTab ?? null, $bpsTabs)),
 
                 Tables\Columns\TextColumn::make('education_level')
@@ -258,7 +260,15 @@ class InternshipResource extends Resource
                 TextColumn::make('durasi')
                     ->label('Durasi')
                     ->alignCenter()
-                    ->getStateUsing(fn($record) => \Carbon\Carbon::parse($record->start_date)->translatedFormat('d M Y') . ' - ' . \Carbon\Carbon::parse($record->end_date)->translatedFormat('d M Y'))
+                    ->getStateUsing(fn (Internship $record): string => $record->start_date
+                        ? \Carbon\Carbon::parse($record->start_date)->translatedFormat('d M y')
+                        : '-')
+                    ->description(fn (Internship $record): ?string => $record->end_date
+                        ? 's.d. ' . \Carbon\Carbon::parse($record->end_date)->translatedFormat('d M y')
+                        : null)
+                    ->tooltip(fn (Internship $record): ?string => ($record->start_date && $record->end_date)
+                        ? \Carbon\Carbon::parse($record->start_date)->translatedFormat('d F Y') . ' - ' . \Carbon\Carbon::parse($record->end_date)->translatedFormat('d F Y')
+                        : null)
                     ->hidden(fn ($livewire) => in_array($livewire->activeTab ?? null, $bpsTabs)),
 
                 Tables\Columns\TextColumn::make('created_at')
@@ -280,9 +290,10 @@ class InternshipResource extends Resource
                     ->sortable()
                     ->visible(fn ($livewire) => in_array($livewire->activeTab ?? null, $bpsTabs)),
 
-                TextColumn::make('school_name')
+                TextColumn::make('bps_school_name')
                     ->label('Asal Instansi')
-                    ->searchable()
+                    ->getStateUsing(fn (Internship $record): ?string => $record->school_name)
+                    ->searchable(['school_name'])
                     ->visible(fn ($livewire) => in_array($livewire->activeTab ?? null, $bpsTabs)),
 
                 TextColumn::make('program_studi')
