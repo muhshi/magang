@@ -369,3 +369,10 @@ This project is open-sourced software licensed under the [MIT license](https://o
   - Mempersingkat lebar kolom **Durasi** dengan format tanggal ringkas dua baris (`d M y` dan deskripsi `s.d. d M y`) serta tooltip rentang tanggal lengkap.
   - Memindahkan kolom **Gender** menjadi deskripsi pada kolom **Nama Lengkap** untuk menjaga proporsi lebar tabel tetap rapi.
 - **Tambah Script `deploy.sh`**: Menambahkan script deploy otomatis (`deploy.sh`) mengacu pola `puslah` untuk pull dari GitHub, deteksi rebuild Docker (`magang-franken` & `magang-worker`), sinkronisasi Composer, migrasi non-destruktif, optimasi cache Laravel/Filament, dan reload container.
+
+### 8 Desember 2026
+- **Tambah User/Pegawai dari SIPETRA (`SipetraMasterService`)**:
+  - Menambahkan konfigurasi `SIPETRA_API_TOKEN` pada `.env.example` dan `config/services.php` untuk koneksi ke Master Data API SIPETRA (`/api/master/users`).
+  - Membuat service `App\Services\SipetraMasterService` untuk mencari pegawai berdasarkan NIP (`nip` / `nip_baru`), email, username email, maupun nama, serta mengimpor/memperbarui data user lokal (`sipetra_id`, `name`, `email`, `nip`, `jabatan`) tanpa mengganggu role existing (dan menggantikan role default observer `Calon Magang` pada user baru).
+  - Menambahkan header action **"Tambah dari SIPETRA"** di halaman Manajemen Pengguna (`ListUsers`) dengan preview data pegawai dan pemilihan role (default `Pegawai BPS`), serta menampilkan field/kolom `NIP` dan `Jabatan` di `UserResource`.
+  - Menambahkan Feature test pada `tests/Feature/SipetraImportUserTest.php`.
